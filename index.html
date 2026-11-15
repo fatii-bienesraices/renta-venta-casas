@@ -186,7 +186,7 @@
         <!-- Controles exclusivos para Administradora (Ocultos para usuarios normales) -->
         <div id="adminControlsBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
           <span class="text-xs font-bold text-amber-900 uppercase tracking-wider block mb-2">
-            <i class="fa-solid fa-crown"></i> Controles de Administradora
+            <i class="fa-solid fa-crown"></i> Controles de Administradora (Cambiar Estatus)
           </span>
           <div class="flex flex-wrap gap-2">
             <button onclick="changePropertyStatus('disponible')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium">Marcar Disponible</button>
@@ -398,11 +398,11 @@
   </footer>
 
   <script>
-    // PIN Secreto de Administradora (Cámbialo cuando gustes)
-    const ADMIN_PIN = "(fatimabonis17)";
+    // Tu contraseña secreta de Administradora
+    const ADMIN_PIN = "fatimabonis17";
     let isAdmin = false;
 
-    // Propiedades base de muestra (si Firebase aún está vacío)
+    // Las 4 propiedades base de muestra
     const defaultProperties = [
       {
         id: "demo_1",
@@ -441,6 +441,46 @@
           "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"
         ],
         desc: "Excelente departamento totalmente amueblado por mes en el corazón de la ciudad. Renta segura con comisión del 15% y pago en línea.",
+        verified: true,
+        status: "disponible",
+        ownerPhone: "6141389181",
+        isDemo: true
+      },
+      {
+        id: "demo_3",
+        title: "Loft Ejecutivo para Estancia Breve",
+        type: "renta",
+        price: 900,
+        frequency: "dia",
+        location: "Chihuahua, Chihuahua",
+        beds: 1,
+        baths: 1,
+        area: "45 m²",
+        images: [
+          "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"
+        ],
+        desc: "Hermoso loft equipado disponible por día. Ideal para visitantes o ejecutivos que buscan comodidad.",
+        verified: true,
+        status: "disponible",
+        ownerPhone: "6141389181",
+        isDemo: true
+      },
+      {
+        id: "demo_4",
+        title: "Cabaña Rústica Vacacional",
+        type: "renta",
+        price: 4500,
+        frequency: "semana",
+        location: "Creel, Chihuahua",
+        beds: 3,
+        baths: 2,
+        area: "160 m²",
+        images: [
+          "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80"
+        ],
+        desc: "Disfruta de la naturaleza con todas las comodidades. Renta semanal garantizada.",
         verified: true,
         status: "disponible",
         ownerPhone: "6141389181",
@@ -484,13 +524,13 @@
         return;
       }
 
-      const pin = prompt("Ingresa tu PIN secreto de Administradora:");
+      const pin = prompt("Ingresa tu contraseña de Administradora:");
       if (pin === ADMIN_PIN) {
         isAdmin = true;
         updateAdminUI();
-        alert("¡Bienvenida Administradora! Ahora el botón 'Publicar' subirá las casas aprobadas directo al catálogo permanente.");
+        alert("¡Bienvenida Administradora! Ahora puedes subir casas aprobadas directo al catálogo y cambiar el estatus de tus propiedades a Rentada o Vendida.");
       } else if (pin !== null) {
-        alert("PIN incorrecto.");
+        alert("Contraseña incorrecta.");
       }
     }
 
@@ -548,8 +588,8 @@
 
       filtered.forEach(p => {
         let statusBadge = '';
-        if (p.status === 'rentada') statusBadge = '<span class="absolute inset-0 bg-slate-900/70 flex items-center justify-center text-white font-extrabold uppercase tracking-widest text-lg">Rentada</span>';
-        if (p.status === 'vendida') statusBadge = '<span class="absolute inset-0 bg-slate-900/70 flex items-center justify-center text-white font-extrabold uppercase tracking-widest text-lg">Vendida</span>';
+        if (p.status === 'rentada') statusBadge = '<span class="absolute inset-0 bg-slate-900/75 flex items-center justify-center text-white font-extrabold uppercase tracking-widest text-xl">Rentada</span>';
+        if (p.status === 'vendida') statusBadge = '<span class="absolute inset-0 bg-slate-900/75 flex items-center justify-center text-white font-extrabold uppercase tracking-widest text-xl">Vendida</span>';
 
         let freqText = '';
         if(p.frequency === 'mes') freqText = '/ mes';
@@ -681,7 +721,7 @@
       openModal('detailModal');
     }
 
-    // Cambiar estatus desde el Panel Admin
+    // Cambiar estatus desde el Panel Admin (Disponible, Rentada, Vendida)
     function changePropertyStatus(newStatus) {
       if (!isAdmin || !currentSelectedProperty || currentSelectedProperty.isDemo) return;
       const propRef = window.dbRef(window.db, `propiedades_aprobadas/${currentSelectedProperty.id}`);
