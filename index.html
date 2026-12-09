@@ -3,111 +3,173 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HogarYa - Publica y Encuentra Propiedades</title>
+  <title>HogarYa - Encuentra tu próximo hogar</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans">
 
-  <!-- Navbar -->
-  <nav class="bg-blue-700 text-white shadow-md">
+  <!-- NAVBAR -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-      <h1 class="text-2xl font-bold tracking-tight">Hogar<span class="text-amber-300">Ya</span></h1>
-      <span class="text-sm bg-blue-800 px-3 py-1 rounded-full">Plan Mensual: $200 MXN / propiedad</span>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-blue-700 rounded-lg flex items-center justify-center text-white font-bold">H</div>
+        <span class="text-2xl font-extrabold text-slate-900 tracking-tight">Hogar<span class="text-blue-600">Ya</span></span>
+      </div>
+
+      <button id="btn-abrir-modal"
+        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition flex items-center gap-2">
+        <span>+ Agregar Propiedad</span>
+      </button>
     </div>
   </nav>
 
-  <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+  <!-- PRESENTACIÓN PRINCIPAL (HERO) -->
+  <header class="bg-gradient-to-br from-blue-800 via-blue-700 to-indigo-800 text-white">
+    <div class="max-w-6xl mx-auto px-4 py-14 md:py-20 text-center">
+      <span class="inline-block bg-blue-900/60 border border-blue-400/30 text-blue-100 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+        Trato directo · Sin comisiones ocultas
+      </span>
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight max-w-3xl mx-auto leading-tight">
+        Encuentra la casa o departamento ideal en tu ciudad
+      </h1>
+      <p class="text-blue-100 mt-4 max-w-xl mx-auto text-base md:text-lg">
+        Explora propiedades verificadas en renta y venta, o anuncia tu inmueble por solo <strong>$200 MXN al mes</strong>.
+      </p>
 
-    <!-- COLUMNA 1: Formulario para subir propiedad -->
-    <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit">
-      <h2 class="text-xl font-bold mb-1">Publicar Propiedad</h2>
-      <p class="text-sm text-slate-500 mb-5">Costo de publicación y mantenimiento: <strong>$200 MXN por 30 días</strong>.</p>
-
-      <form id="form-propiedad" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium mb-1">Título del anuncio</label>
-          <input type="text" id="titulo" required placeholder="Ej. Casa amplia en zona norte"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-sm font-medium mb-1">Operación</label>
-            <select id="operacion" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-              <option value="Renta">Renta</option>
-              <option value="Venta">Venta</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Precio (MXN)</label>
-            <input type="number" id="precio" required placeholder="8500"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium mb-1">Ubicación / Colonia</label>
-          <input type="text" id="ubicacion" required placeholder="Ej. Col. San Felipe, Chihuahua"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium mb-1">WhatsApp de contacto</label>
-          <input type="tel" id="telefono" required placeholder="6141234567"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-        </div>
-
-        <button type="submit"
-          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition">
-          Guardar y continuar al pago ($200)
+      <!-- Barra rápida de filtro -->
+      <div class="mt-8 max-w-2xl mx-auto bg-white p-2 rounded-2xl shadow-lg flex flex-col sm:flex-row gap-2 text-slate-800">
+        <input type="text" id="buscador-ubicacion" placeholder="Buscar por colonia o título..."
+          class="flex-1 px-4 py-2.5 rounded-xl focus:outline-none text-sm" />
+        <select id="filtro-operacion" class="px-4 py-2.5 rounded-xl bg-slate-100 text-sm font-medium focus:outline-none">
+          <option value="Todos">Renta y Venta</option>
+          <option value="Renta">Solo Renta</option>
+          <option value="Venta">Solo Venta</option>
+        </select>
+        <button id="btn-filtrar" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition">
+          Buscar
         </button>
-      </form>
-
-      <!-- Panel de Pago (Aparece al guardar la propiedad) -->
-      <div id="panel-pago" class="hidden mt-6 p-4 bg-amber-50 border border-amber-300 rounded-xl">
-        <h3 class="font-bold text-amber-900">¡Propiedad registrada!</h3>
-        <p class="text-xs text-amber-800 mt-1">
-          Tu anuncio está en estado <strong>Pendiente de pago</strong>. Cubre tu mensualidad de $200 MXN para activarlo durante 30 días.
-        </p>
-
-        <div class="mt-4 space-y-2">
-          <!-- Aquí pegas tu Link de Pago real de Mercado Pago -->
-          <a id="btn-mercadopago" href="https://mpago.la/TU_LINK_DE_200_PESOS" target="_blank"
-            class="block text-center w-full bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 rounded-lg text-sm transition">
-            Pagar $200 MXN con Mercado Pago
-          </a>
-
-          <!-- Botón de prueba para activar al instante mientras pruebas el sistema -->
-          <button id="btn-simular-pago" type="button"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-xs transition">
-            [Modo Prueba] Confirmar pago y activar 30 días
-          </button>
-        </div>
       </div>
-    </section>
+    </div>
+  </header>
 
-    <!-- COLUMNA 2 y 3: Catálogo de Propiedades Activas -->
-    <section class="lg:col-span-2">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-xl font-bold">Propiedades Activas</h2>
-        <span id="contador-activas" class="text-sm text-slate-500">Cargando...</span>
+  <!-- CATÁLOGO DE PROPIEDADES -->
+  <main class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Propiedades Disponibles</h2>
+        <p class="text-sm text-slate-500">Anuncios activos y vigentes</p>
       </div>
+      <span id="contador-activas" class="text-sm font-medium bg-slate-200/70 text-slate-700 px-3 py-1 rounded-full">
+        Cargando...
+      </span>
+    </div>
 
-      <div id="lista-propiedades" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Aquí se cargan dinámicamente las tarjetas desde Firebase -->
-      </div>
-    </section>
-
+    <div id="lista-propiedades" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Tarjetas cargadas desde Firebase -->
+    </div>
   </main>
 
-  <!-- Firebase SDK (v10 Modular) -->
+  <!-- MODAL (VENTANA EMERGENTE PARA AGREGAR PROPIEDAD Y PAGAR $200) -->
+  <div id="modal-propiedad" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      
+      <!-- Cabecera del Modal -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Publicar en HogarYa</h3>
+          <p class="text-xs text-slate-500">Suscripción mensual: <strong class="text-blue-700">$200 MXN / 30 días</strong></p>
+        </div>
+        <button id="btn-cerrar-modal" class="text-slate-400 hover:text-slate-700 text-2xl leading-none font-bold">&times;</button>
+      </div>
+
+      <!-- Cuerpo del Modal -->
+      <div class="p-6 max-h-[85vh] overflow-y-auto">
+        <!-- Aviso del costo de $200 -->
+        <div class="mb-5 p-3.5 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-3">
+          <div class="text-blue-600 font-bold text-lg">ℹ</div>
+          <p class="text-xs text-blue-900 leading-relaxed">
+            <strong>¿Cómo funciona?</strong> Llena los datos de tu inmueble. Al finalizar, realiza el pago único de <strong>$200 MXN</strong> para que tu propiedad aparezca visible durante <strong>30 días</strong> sin cobrar comisiones por trato cerrado.
+          </p>
+        </div>
+
+        <form id="form-propiedad" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Título del anuncio</label>
+            <input type="text" id="titulo" required placeholder="Ej. Casa remodelada con 3 recámaras"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-1">Tipo de operación</label>
+              <select id="operacion" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
+                <option value="Renta">Renta</option>
+                <option value="Venta">Venta</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Precio del inmueble (MXN)</label>
+              <input type="number" id="precio" required placeholder="9500"
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Ubicación / Colonia</label>
+            <input type="text" id="ubicacion" required placeholder="Ej. Col. San Felipe, Chihuahua"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Descripción breve</label>
+            <textarea id="descripcion" rows="2" placeholder="Ej. 2 baños, cochera para 2 autos, patio amplio..."
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">WhatsApp de contacto (10 dígitos)</label>
+            <input type="tel" id="telefono" required placeholder="6141234567"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <button type="submit"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl text-sm transition shadow-sm">
+            Continuar al pago de $200 MXN
+          </button>
+        </form>
+
+        <!-- Paso 2 dentro del Modal: Pago de $200 -->
+        <div id="panel-pago" class="hidden mt-4 p-4 bg-amber-50 border border-amber-300 rounded-xl">
+          <h4 class="font-bold text-amber-900 text-sm">¡Datos guardados! Falta activar tu anuncio</h4>
+          <p class="text-xs text-amber-800 mt-1">
+            Tu propiedad quedó guardada como <strong>pendiente de pago</strong>. Cubre los <strong>$200 MXN</strong> para publicarla de inmediato por 30 días.
+          </p>
+
+          <div class="mt-4 space-y-2.5">
+            <a id="btn-mercadopago" href="https://mpago.la/TU_LINK_DE_200_PESOS" target="_blank"
+              class="block text-center w-full bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+              Pagar $200 MXN con Mercado Pago
+            </a>
+
+            <button id="btn-simular-pago" type="button"
+              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-xl text-xs transition">
+              [Modo Prueba] Confirmar pago y activar ahora
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FIREBASE Y LÓGICA -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, addDoc, getDocs, doc, updateDoc, query, where, Timestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // 1. PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO FIREBASE DE HOGARYA
+    // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE
     const firebaseConfig = {
       apiKey: "TU_API_KEY",
       authDomain: "TU_PROYECTO.firebaseapp.com",
@@ -122,11 +184,29 @@
     const propiedadesRef = collection(db, "propiedades");
 
     let propiedadPendienteId = null;
+    let todasLasActivas = [];
 
-    // 2. GUARDAR PROPIEDAD COMO "pendiente_pago"
+    // CONTROL DEL MODAL (ABRIR / CERRAR)
+    const modal = document.getElementById("modal-propiedad");
     const form = document.getElementById("form-propiedad");
     const panelPago = document.getElementById("panel-pago");
 
+    document.getElementById("btn-abrir-modal").addEventListener("click", () => {
+      form.classList.remove("hidden");
+      panelPago.classList.add("hidden");
+      modal.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-cerrar-modal").addEventListener("click", () => {
+      modal.classList.add("hidden");
+    });
+
+    // Cerrar si hace clic fuera de la cajita blanca
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.add("hidden");
+    });
+
+    // GUARDAR PROPIEDAD COMO PENDIENTE DE PAGO
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -135,8 +215,9 @@
         operacion: document.getElementById("operacion").value,
         precio: Number(document.getElementById("precio").value),
         ubicacion: document.getElementById("ubicacion").value.trim(),
+        descripcion: document.getElementById("descripcion").value.trim(),
         telefono: document.getElementById("telefono").value.trim(),
-        estatus: "pendiente_pago", // No se muestra hasta pagar
+        estatus: "pendiente_pago",
         fechaCreacion: Timestamp.now(),
         fechaVencimiento: null
       };
@@ -146,30 +227,30 @@
         propiedadPendienteId = docRef.id;
 
         form.reset();
+        form.classList.add("hidden");
         panelPago.classList.remove("hidden");
       } catch (error) {
         console.error("Error al guardar:", error);
-        alert("Hubo un error al guardar la propiedad. Revisa tu configuración de Firebase.");
+        alert("Error al guardar. Verifica tu configuración de Firebase.");
       }
     });
 
-    // 3. ACTIVAR PROPIEDAD POR 30 DÍAS AL CONFIRMAR PAGO
+    // ACTIVAR PROPIEDAD POR 30 DÍAS
     async function activarSuscripcionMensual(idPropiedad) {
       if (!idPropiedad) return;
 
       const hoy = new Date();
       const vencimiento = new Date();
-      vencimiento.setDate(hoy.getDate() + 30); // Suma exactamente 30 días
+      vencimiento.setDate(hoy.getDate() + 30);
 
-      const docRef = doc(db, "propiedades", idPropiedad);
-      await updateDoc(docRef, {
+      await updateDoc(doc(db, "propiedades", idPropiedad), {
         estatus: "activa",
         fechaPago: Timestamp.fromDate(hoy),
         fechaVencimiento: Timestamp.fromDate(vencimiento)
       });
 
-      alert("¡Pago confirmado! La propiedad estará visible durante 30 días.");
-      panelPago.classList.add("hidden");
+      alert("¡Listo! Tu propiedad ya está publicada por 30 días.");
+      modal.classList.add("hidden");
       propiedadPendienteId = null;
       cargarPropiedadesActivas();
     }
@@ -178,65 +259,84 @@
       activarSuscripcionMensual(propiedadPendienteId);
     });
 
-    // 4. CARGAR SOLO PROPIEDADES ACTIVAS Y VIGENTES (NO EXPIRADAS)
+    // CARGAR Y FILTRAR PROPIEDADES ACTIVAS
     async function cargarPropiedadesActivas() {
-      const contenedor = document.getElementById("lista-propiedades");
-      const contador = document.getElementById("contador-activas");
-      contenedor.innerHTML = "";
-
       const ahora = new Date();
       const q = query(propiedadesRef, where("estatus", "==", "activa"));
       const snapshot = await getDocs(q);
 
-      let vigentes = 0;
+      todasLasActivas = [];
 
       snapshot.forEach((documento) => {
         const data = documento.data();
         const fechaVenc = data.fechaVencimiento ? data.fechaVencimiento.toDate() : null;
 
-        // Verificar si aún está dentro de sus 30 días pagados
         if (fechaVenc && fechaVenc > ahora) {
-          vigentes++;
           const diasRestantes = Math.ceil((fechaVenc - ahora) / (1000 * 60 * 60 * 24));
-
-          const card = document.createElement("article");
-          card.className = "bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between";
-          card.innerHTML = `
-            <div>
-              <div class="flex justify-between items-start gap-2">
-                <span class="text-xs font-bold uppercase px-2.5 py-1 rounded-full ${
-                  data.operacion === "Renta" ? "bg-indigo-100 text-indigo-700" : "bg-emerald-100 text-emerald-700"
-                }">
-                  ${data.operacion}
-                </span>
-                <span class="text-xs text-slate-400">Vence en ${diasRestantes} días</span>
-              </div>
-              <h3 class="text-lg font-bold mt-2">${data.titulo}</h3>
-              <p class="text-sm text-slate-500 mt-1">${data.ubicacion}</p>
-              <p class="text-2xl font-extrabold text-blue-700 mt-3">
-                $${data.precio.toLocaleString("es-MX")} <span class="text-xs font-normal text-slate-500">MXN</span>
-              </p>
-            </div>
-            <a href="https://wa.me/52${data.telefono}?text=Hola,%20me%20interesa%20tu%20propiedad%20en%20HogarYa:%20${encodeURIComponent(data.titulo)}"
-               target="_blank"
-               class="mt-4 block text-center bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium py-2 rounded-lg transition">
-              Contactar por WhatsApp
-            </a>
-          `;
-          contenedor.appendChild(card);
+          todasLasActivas.push({ id: documento.id, ...data, diasRestantes });
         } else if (fechaVenc && fechaVenc <= ahora) {
-          // Si ya pasaron los 30 días, la marcamos como expirada automáticamente
           updateDoc(doc(db, "propiedades", documento.id), { estatus: "expirada" });
         }
       });
 
-      contador.textContent = `${vigentes} disponibles`;
-      if (vigentes === 0) {
-        contenedor.innerHTML = `<p class="text-slate-500 col-span-2 text-center py-8">Aún no hay propiedades activas.</p>`;
-      }
+      renderizarPropiedades(todasLasActivas);
     }
 
-    // Cargar al abrir la página
+    function renderizarPropiedades(lista) {
+      const contenedor = document.getElementById("lista-propiedades");
+      const contador = document.getElementById("contador-activas");
+      contenedor.innerHTML = "";
+      contador.textContent = `${lista.length} disponibles`;
+
+      if (lista.length === 0) {
+        contenedor.innerHTML = `<p class="text-slate-500 col-span-full text-center py-12">No se encontraron propiedades activas con esos filtros.</p>`;
+        return;
+      }
+
+      lista.forEach((prop) => {
+        const card = document.createElement("article");
+        card.className = "bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center gap-2">
+              <span class="text-xs font-bold uppercase px-2.5 py-1 rounded-full ${
+                prop.operacion === "Renta" ? "bg-indigo-100 text-indigo-700" : "bg-emerald-100 text-emerald-700"
+              }">
+                ${prop.operacion}
+              </span>
+              <span class="text-xs text-slate-400">Activa (${prop.diasRestantes}d)</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mt-3">${prop.titulo}</h3>
+            <p class="text-xs font-medium text-slate-500 mt-1">📍 ${prop.ubicacion}</p>
+            <p class="text-sm text-slate-600 mt-2 line-clamp-2">${prop.descripcion || "Sin descripción adicional."}</p>
+            <p class="text-2xl font-extrabold text-blue-700 mt-4">
+              $${prop.precio.toLocaleString("es-MX")} <span class="text-xs font-normal text-slate-500">MXN</span>
+            </p>
+          </div>
+          <a href="https://wa.me/52${prop.telefono}?text=Hola,%20vi%20tu%20propiedad%20en%20HogarYa:%20${encodeURIComponent(prop.titulo)}"
+             target="_blank"
+             class="mt-5 block text-center bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+            Contactar por WhatsApp
+          </a>
+        `;
+        contenedor.appendChild(card);
+      });
+    }
+
+    // EVENTOS DEL BUSCADOR Y FILTROS
+    document.getElementById("btn-filtrar").addEventListener("click", () => {
+      const texto = document.getElementById("buscador-ubicacion").value.toLowerCase();
+      const op = document.getElementById("filtro-operacion").value;
+
+      const filtradas = todasLasActivas.filter((p) => {
+        const coincideTexto = p.titulo.toLowerCase().includes(texto) || p.ubicacion.toLowerCase().includes(texto);
+        const coincideOp = op === "Todos" || p.operacion === op;
+        return coincideTexto && coincideOp;
+      });
+
+      renderizarPropiedades(filtradas);
+    });
+
     cargarPropiedadesActivas();
   </script>
 </body>
