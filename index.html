@@ -1,894 +1,243 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HogarYa - Encuentra tu próximo hogar de forma segura</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HogarYa - Publica y Encuentra Propiedades</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Configuración interna de Firebase Realtime Database -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDwM6Y5Zvzhwj8xxFEsKQkAhLMRfgYmg0",
-      authDomain: "hogarya-47632.firebaseapp.com",
-      databaseURL: "https://hogarya-47632-default-rtdb.firebaseio.com",
-      projectId: "hogarya-47632",
-      storageBucket: "hogarya-47632.appspot.com",
-      messagingSenderId: "857981242017",
-      appId: "1:857981242017:web:19d43e3d15f8819e31bee0",
-      measurementId: "G-4BFFT9VYLY"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    window.db = getDatabase(app);
-    window.dbRef = ref;
-    window.dbPush = push;
-    window.dbOnValue = onValue;
-    window.dbUpdate = update;
-    window.dbRemove = remove;
-
-    // Cargar propiedades en tiempo real desde Firebase
-    if (window.initFirebaseProperties) {
-      window.initFirebaseProperties();
-    }
-  </script>
-
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-    body { font-family: 'Inter', sans-serif; }
-  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 font-sans">
 
-  <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-md">
-          <i class="fa-solid fa-house text-xl"></i>
-        </div>
+  <!-- Navbar -->
+  <nav class="bg-blue-700 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-bold tracking-tight">Hogar<span class="text-amber-300">Ya</span></h1>
+      <span class="text-sm bg-blue-800 px-3 py-1 rounded-full">Plan Mensual: $200 MXN / propiedad</span>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- COLUMNA 1: Formulario para subir propiedad -->
+    <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit">
+      <h2 class="text-xl font-bold mb-1">Publicar Propiedad</h2>
+      <p class="text-sm text-slate-500 mb-5">Costo de publicación y mantenimiento: <strong>$200 MXN por 30 días</strong>.</p>
+
+      <form id="form-propiedad" class="space-y-4">
         <div>
-          <span class="text-2xl font-bold tracking-tight text-slate-900">Hogar<span class="text-blue-600">Ya</span></span>
-          <span class="hidden sm:inline-block ml-2 text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">100% Protegido</span>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <span id="adminIndicator" class="hidden text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-bold border border-amber-300">
-          <i class="fa-solid fa-crown"></i> Modo Admin
-        </span>
-        <button onclick="openModal('addPropertyModal')" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 sm:px-5 py-2.5 rounded-xl transition shadow-sm hover:shadow flex items-center gap-2 text-sm sm:text-base">
-          <i class="fa-solid fa-plus"></i> <span id="publishBtnText">Publicar Propiedad</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Banner de Garantía y Seguridad -->
-  <div class="bg-blue-900 text-slate-200 py-2.5 px-4 text-xs sm:text-sm text-center font-medium border-b border-blue-800 flex items-center justify-center gap-2">
-    <i class="fa-solid fa-shield-halved text-emerald-400 text-base"></i>
-    <span><strong>Garantía HogarYa:</strong> Propiedades verificadas e identidad validada por INE. Atención personalizada vía WhatsApp.</span>
-  </div>
-
-  <!-- Hero Section -->
-  <section class="bg-gradient-to-r from-slate-900 to-blue-950 text-white py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-4xl mx-auto text-center">
-      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4">
-        Encuentra, Renta o Vende de Forma Segura
-      </h1>
-      <p class="text-slate-300 max-w-2xl mx-auto mb-8 text-sm sm:text-base">
-        Plataforma protegida con inspección previa e identificación obligatoria para evitar fraudes.
-      </p>
-
-      <!-- Panel de Filtros -->
-      <div class="bg-white rounded-2xl p-4 shadow-xl text-slate-800 text-left grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div class="md:col-span-2">
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Búsqueda</label>
-          <div class="relative">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-400"></i>
-            <input type="text" id="searchInput" placeholder="Ciudad, estado o palabra clave..." class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Operación</label>
-          <select id="typeFilter" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-            <option value="all">Todas (Venta y Renta)</option>
-            <option value="renta">Renta</option>
-            <option value="venta">Venta</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Precio Máximo ($)</label>
-          <select id="priceFilter" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-            <option value="all">Cualquier Precio</option>
-            <option value="500000">Hasta $500,000</option>
-            <option value="1500000">Hasta $1,500,000</option>
-            <option value="3000000">Hasta $3,000,000</option>
-          </select>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contenido Principal -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full">
-    <div class="flex justify-between items-center mb-6">
-      <h2 class="text-2xl font-bold text-slate-900">Catálogo de Propiedades</h2>
-      <span id="propertyCount" class="text-sm font-medium text-slate-500">Cargando catálogo...</span>
-    </div>
-
-    <!-- Grid de Propiedades -->
-    <div id="propertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-      <!-- Dinámico -->
-    </div>
-  </main>
-
-  <!-- Modal Detalle Propiedad + Galería + Chat Directo a WhatsApp -->
-  <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative flex flex-col">
-      
-      <!-- Galería de Fotos en Modal -->
-      <div class="relative bg-slate-900 flex-shrink-0">
-        <div class="relative h-64 sm:h-72">
-          <img id="modalMainImg" src="" alt="" class="w-full h-full object-cover">
-          <button onclick="closeModal('detailModal')" class="absolute top-4 right-4 bg-white/80 hover:bg-white text-slate-700 w-9 h-9 rounded-full flex items-center justify-center transition shadow">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-          <span id="modalBadge" class="absolute bottom-4 left-4 bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg uppercase tracking-wider"></span>
-          <span id="modalVerifiedTag" class="absolute bottom-4 right-4 bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md">
-            <i class="fa-solid fa-shield-check"></i> Verificada por HogarYa
-          </span>
-        </div>
-        <!-- Miniaturas de la galería -->
-        <div id="modalThumbnails" class="flex gap-2 p-3 bg-slate-900/90 overflow-x-auto">
-          <!-- Dinámico -->
-        </div>
-      </div>
-
-      <div class="p-6 overflow-y-auto">
-        <div class="flex justify-between items-start mb-4">
-          <div>
-            <h3 id="modalTitle" class="text-2xl font-bold text-slate-900"></h3>
-            <p id="modalLocation" class="text-slate-500 text-sm flex items-center gap-1 mt-1">
-              <i class="fa-solid fa-location-dot text-blue-600"></i> <span></span>
-            </p>
-          </div>
-          <div class="text-right">
-            <span id="modalPrice" class="text-2xl font-extrabold text-blue-600 block"></span>
-            <span id="modalFrequency" class="text-xs font-medium text-slate-400 uppercase"></span>
-          </div>
+          <label class="block text-sm font-medium mb-1">Título del anuncio</label>
+          <input type="text" id="titulo" required placeholder="Ej. Casa amplia en zona norte"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
-        <div class="grid grid-cols-3 gap-4 py-3 my-3 border-y border-slate-100 text-center">
-          <div>
-            <span class="block text-xs text-slate-400 font-medium">HABITACIONES</span>
-            <span id="modalBeds" class="text-base font-semibold text-slate-800"></span>
-          </div>
-          <div>
-            <span class="block text-xs text-slate-400 font-medium">BAÑOS</span>
-            <span id="modalBaths" class="text-base font-semibold text-slate-800"></span>
-          </div>
-          <div>
-            <span class="block text-xs text-slate-400 font-medium">ÁREA</span>
-            <span id="modalArea" class="text-base font-semibold text-slate-800"></span>
-          </div>
-        </div>
-
-        <div class="mb-4">
-          <h4 class="font-bold text-slate-900 mb-1 text-sm">Descripción</h4>
-          <p id="modalDesc" class="text-slate-600 text-sm leading-relaxed"></p>
-        </div>
-
-        <!-- Controles exclusivos para Administradora (Ocultos para usuarios normales) -->
-        <div id="adminControlsBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
-          <span class="text-xs font-bold text-amber-900 uppercase tracking-wider block mb-2">
-            <i class="fa-solid fa-crown"></i> Controles de Administradora (Cambiar Estatus)
-          </span>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="changePropertyStatus('disponible')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium">Marcar Disponible</button>
-            <button onclick="changePropertyStatus('rentada')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium">Marcar Rentada</button>
-            <button onclick="changePropertyStatus('vendida')" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg font-medium">Marcar Vendida</button>
-            <button onclick="deleteCurrentProperty()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium ml-auto">
-              <i class="fa-solid fa-trash"></i> Eliminar
-            </button>
-          </div>
-        </div>
-
-        <!-- Chat Directo a tu WhatsApp -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider"><i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i> ¿Dudas? Pregunta Directo a la Administración</span>
-            <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">WhatsApp</span>
-          </div>
-          <p class="text-[11px] text-slate-500 mb-3">Escribe tu nombre y tu mensaje para abrir un chat de WhatsApp directamente con nosotros.</p>
-          
-          <form onsubmit="sendWhatsAppInquiry(event)" class="space-y-2">
-            <div class="flex gap-2">
-              <input type="text" id="clientName" placeholder="Tu Nombre" required class="w-1/3 px-3 py-2 border rounded-xl text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-              <input type="text" id="clientMessage" placeholder="Escribe tu duda sobre la propiedad..." required class="flex-grow px-3 py-2 border rounded-xl text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            </div>
-            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow">
-              <i class="fa-brands fa-whatsapp text-sm"></i> Enviar Mensaje por WhatsApp
-            </button>
-          </form>
-        </div>
-
-        <!-- Botón de Acción Dinámico -->
-        <div id="modalActionContainer" class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <!-- Dinámico -->
-        </div>
-
-        <!-- Botón Reportar -->
-        <div class="mt-4 text-center border-t border-slate-100 pt-3">
-          <button onclick="openReportModal()" class="text-xs text-rose-500 hover:text-rose-700 font-medium transition flex items-center justify-center gap-1.5 mx-auto">
-            <i class="fa-solid fa-flag"></i> Reportar esta publicación o problema
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Publicar Propiedad (Doble modo: Solicitud de Usuario vs Subida Directa de Admin) -->
-  <div id="addPropertyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-      <button onclick="closeModal('addPropertyModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
-        <i class="fa-solid fa-xmark text-xl"></i>
-      </button>
-      <h3 id="publishModalTitle" class="text-xl font-bold text-slate-900 mb-1">Publicar Inmueble</h3>
-      <p id="publishModalSubtitle" class="text-xs text-slate-500 mb-4">Llena los datos para validación de INE y revisión.</p>
-      
-      <form id="addPropertyForm" onsubmit="handlePublishProperty(event)" class="space-y-3">
-        <!-- Verificación de identidad -->
-        <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 space-y-2">
-          <span class="text-xs font-bold text-blue-900 uppercase tracking-wider block"><i class="fa-solid fa-id-card"></i> Datos del Propietario</span>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Completo del Titular *</label>
-            <input type="text" id="ownerName" required placeholder="Nombre del titular" class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp del Propietario *</label>
-            <input type="tel" id="ownerPhone" required placeholder="Ej. 6141234567" class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Título de la propiedad *</label>
-          <input type="text" id="newTitle" required placeholder="Ej. Casa Moderna o Depa Vacacional" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-        </div>
-        
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Operación *</label>
-            <select id="newType" onchange="togglePublishOptions()" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-              <option value="renta">Renta (Comisión app 15%)</option>
-              <option value="venta">Venta (Dueño directo + $89 tarifa)</option>
+            <label class="block text-sm font-medium mb-1">Operación</label>
+            <select id="operacion" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              <option value="Renta">Renta</option>
+              <option value="Venta">Venta</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Precio ($) *</label>
-            <input type="number" id="newPrice" required placeholder="Ej. 12000" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <label class="block text-sm font-medium mb-1">Precio (MXN)</label>
+            <input type="number" id="precio" required placeholder="8500"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2" />
           </div>
         </div>
 
-        <!-- Frecuencia de Renta -->
-        <div id="rentFrequencyContainer">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo de Estancia / Frecuencia *</label>
-          <select id="newFrequency" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50">
-            <option value="mes">Por Mes</option>
-            <option value="semana">Por Semana</option>
-            <option value="dia">Por Día</option>
-          </select>
-        </div>
-
-        <!-- Subir Múltiples Fotografías -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1"><i class="fa-solid fa-images text-blue-600"></i> Fotografías del Inmueble (Puedes seleccionar varias) *</label>
-          <input type="file" id="newImageFiles" accept="image/*" multiple required class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-          <p class="text-[10px] text-slate-400 mt-1">Selecciona varias fotos (fachada, recámaras, sala, baños).</p>
-        </div>
-
-        <!-- Aviso especial para venta ($89) -->
-        <div id="feeNotice" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 hidden flex items-center gap-2">
-          <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base"></i>
-          <span>Publicar una propiedad en **Venta** requiere una tarifa única de verificación de **$89 MXN** antes de enviarse a WhatsApp.</span>
-        </div>
-
-        <!-- Dirección detallada con Ciudad y Estado -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block"><i class="fa-solid fa-location-dot text-blue-600"></i> Ubicación y Dirección Exacta</span>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Ciudad *</label>
-              <input type="text" id="newCity" required placeholder="Ej. Chihuahua" class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Estado *</label>
-              <input type="text" id="newState" required placeholder="Ej. Chihuahua" class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Colonia *</label>
-            <input type="text" id="newColony" required placeholder="San Felipe" class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Calle *</label>
-              <input type="text" id="newStreet" required placeholder="Av. Universidad" class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Número *</label>
-              <input type="text" id="newNumber" required placeholder="#1204" class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Habitaciones</label>
-            <input type="number" id="newBeds" required placeholder="3" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Baños</label>
-            <input type="number" id="newBaths" required placeholder="2" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Área (m²)</label>
-            <input type="number" id="newArea" required placeholder="140" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-        </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Descripción detallada *</label>
-          <textarea id="newDesc" rows="2" required placeholder="Detalles de la propiedad..." class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+          <label class="block text-sm font-medium mb-1">Ubicación / Colonia</label>
+          <input type="text" id="ubicacion" required placeholder="Ej. Col. San Felipe, Chihuahua"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2" />
         </div>
-        <button type="submit" id="submitPropertyBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-xl transition mt-2 flex items-center justify-center gap-2">
-          <i class="fa-brands fa-whatsapp text-lg"></i> Enviar Solicitud a la Administradora
+
+        <div>
+          <label class="block text-sm font-medium mb-1">WhatsApp de contacto</label>
+          <input type="tel" id="telefono" required placeholder="6141234567"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+
+        <button type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition">
+          Guardar y continuar al pago ($200)
         </button>
       </form>
-    </div>
-  </div>
 
-  <!-- Modal Reportar -->
-  <div id="reportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-      <button onclick="closeModal('reportModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
-        <i class="fa-solid fa-xmark text-xl"></i>
-      </button>
-      <h3 class="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
-        <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Reportar Anuncio
-      </h3>
-      <p class="text-xs text-slate-500 mb-4">Ayúdanos a mantener HogarYa seguro.</p>
-      
-      <form onsubmit="handleSendReport(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Motivo del reporte</label>
-          <select id="reportReason" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            <option value="falso">Propiedad o fotos sospechosas/falsas</option>
-            <option value="precio">Precio engañoso</option>
-            <option value="contacto">El propietario no responde</option>
-            <option value="otro">Otro problema</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Detalle del reporte</label>
-          <textarea id="reportDetails" rows="3" required placeholder="Explica brevemente qué ocurrió..." class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
-        </div>
-        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-2.5 rounded-xl transition text-sm">
-          Enviar Reporte al Administrador
-        </button>
-      </form>
-    </div>
-  </div>
+      <!-- Panel de Pago (Aparece al guardar la propiedad) -->
+      <div id="panel-pago" class="hidden mt-6 p-4 bg-amber-50 border border-amber-300 rounded-xl">
+        <h3 class="font-bold text-amber-900">¡Propiedad registrada!</h3>
+        <p class="text-xs text-amber-800 mt-1">
+          Tu anuncio está en estado <strong>Pendiente de pago</strong>. Cubre tu mensualidad de $200 MXN para activarlo durante 30 días.
+        </p>
 
-  <!-- Footer -->
-  <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center text-sm gap-4">
-      <div class="text-center sm:text-left space-y-1">
-        <p>&copy; 2026 HogarYa. Plataforma Inmobiliaria Segura.</p>
-        <p class="text-xs text-slate-500">Todas las publicaciones cuentan con validación obligatoria de INE.</p>
+        <div class="mt-4 space-y-2">
+          <!-- Aquí pegas tu Link de Pago real de Mercado Pago -->
+          <a id="btn-mercadopago" href="https://mpago.la/TU_LINK_DE_200_PESOS" target="_blank"
+            class="block text-center w-full bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 rounded-lg text-sm transition">
+            Pagar $200 MXN con Mercado Pago
+          </a>
+
+          <!-- Botón de prueba para activar al instante mientras pruebas el sistema -->
+          <button id="btn-simular-pago" type="button"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-xs transition">
+            [Modo Prueba] Confirmar pago y activar 30 días
+          </button>
+        </div>
       </div>
-      <!-- Botón Discreto de Acceso Admin -->
-      <button onclick="toggleAdminMode()" id="adminLoginBtn" class="text-xs text-slate-600 hover:text-slate-300 transition flex items-center gap-1.5">
-        <i class="fa-solid fa-lock"></i> Acceso Admin
-      </button>
-    </div>
-  </footer>
+    </section>
 
-  <script>
-    // Tu contraseña secreta de Administradora
-    const ADMIN_PIN = "fatimabonis17";
-    let isAdmin = false;
+    <!-- COLUMNA 2 y 3: Catálogo de Propiedades Activas -->
+    <section class="lg:col-span-2">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold">Propiedades Activas</h2>
+        <span id="contador-activas" class="text-sm text-slate-500">Cargando...</span>
+      </div>
 
-    // Las 4 propiedades base de muestra
-    const defaultProperties = [
-      {
-        id: "demo_1",
-        title: "Residencia Moderna con Jardín",
-        type: "venta",
-        price: 2850000,
-        frequency: "venta",
-        location: "Chihuahua, Chihuahua",
-        beds: 3,
-        baths: 2.5,
-        area: "210 m²",
-        images: [
-          "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80"
-        ],
-        desc: "Hermosa propiedad de diseño contemporáneo ubicada en zona residencial exclusiva con amplio jardín y acabados de lujo.",
-        verified: true,
-        status: "disponible",
-        ownerPhone: "6141389181",
-        isDemo: true
-      },
-      {
-        id: "demo_2",
-        title: "Departamento Amueblado Céntrico",
-        type: "renta",
-        price: 14500,
-        frequency: "mes",
-        location: "Chihuahua, Chihuahua",
-        beds: 2,
-        baths: 1,
-        area: "85 m²",
-        images: [
-          "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"
-        ],
-        desc: "Excelente departamento totalmente amueblado por mes en el corazón de la ciudad. Renta segura con comisión del 15% y pago en línea.",
-        verified: true,
-        status: "disponible",
-        ownerPhone: "6141389181",
-        isDemo: true
-      },
-      {
-        id: "demo_3",
-        title: "Loft Ejecutivo para Estancia Breve",
-        type: "renta",
-        price: 900,
-        frequency: "dia",
-        location: "Chihuahua, Chihuahua",
-        beds: 1,
-        baths: 1,
-        area: "45 m²",
-        images: [
-          "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"
-        ],
-        desc: "Hermoso loft equipado disponible por día. Ideal para visitantes o ejecutivos que buscan comodidad.",
-        verified: true,
-        status: "disponible",
-        ownerPhone: "6141389181",
-        isDemo: true
-      },
-      {
-        id: "demo_4",
-        title: "Cabaña Rústica Vacacional",
-        type: "renta",
-        price: 4500,
-        frequency: "semana",
-        location: "Creel, Chihuahua",
-        beds: 3,
-        baths: 2,
-        area: "160 m²",
-        images: [
-          "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80"
-        ],
-        desc: "Disfruta de la naturaleza con todas las comodidades. Renta semanal garantizada.",
-        verified: true,
-        status: "disponible",
-        ownerPhone: "6141389181",
-        isDemo: true
-      }
-    ];
+      <div id="lista-propiedades" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Aquí se cargan dinámicamente las tarjetas desde Firebase -->
+      </div>
+    </section>
 
-    let properties = [...defaultProperties];
-    const propertiesGrid = document.getElementById('propertiesGrid');
-    const searchInput = document.getElementById('searchInput');
-    const typeFilter = document.getElementById('typeFilter');
-    const priceFilter = document.getElementById('priceFilter');
-    const propertyCount = document.getElementById('propertyCount');
-    let currentSelectedProperty = null;
+  </main>
 
-    // Escuchar propiedades desde Firebase en tiempo real
-    window.initFirebaseProperties = function() {
-      if (!window.db) return;
-      const propsRef = window.dbRef(window.db, 'propiedades_aprobadas');
-      window.dbOnValue(propsRef, (snapshot) => {
-        const data = snapshot.val();
-        if (data) {
-          const firebaseList = Object.keys(data).map(key => ({
-            id: key,
-            ...data[key]
-          })).reverse();
-          properties = [...firebaseList, ...defaultProperties];
-        } else {
-          properties = [...defaultProperties];
-        }
-        renderProperties();
-      });
+  <!-- Firebase SDK (v10 Modular) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, doc, updateDoc, query, where, Timestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 1. PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO FIREBASE DE HOGARYA
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_PROYECTO.firebaseapp.com",
+      projectId: "TU_PROYECTO",
+      storageBucket: "TU_PROYECTO.appspot.com",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
     };
 
-    // Activar o desactivar Modo Administradora
-    function toggleAdminMode() {
-      if (isAdmin) {
-        isAdmin = false;
-        updateAdminUI();
-        alert("Has salido del Modo Administradora.");
-        return;
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const propiedadesRef = collection(db, "propiedades");
+
+    let propiedadPendienteId = null;
+
+    // 2. GUARDAR PROPIEDAD COMO "pendiente_pago"
+    const form = document.getElementById("form-propiedad");
+    const panelPago = document.getElementById("panel-pago");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nuevaPropiedad = {
+        titulo: document.getElementById("titulo").value.trim(),
+        operacion: document.getElementById("operacion").value,
+        precio: Number(document.getElementById("precio").value),
+        ubicacion: document.getElementById("ubicacion").value.trim(),
+        telefono: document.getElementById("telefono").value.trim(),
+        estatus: "pendiente_pago", // No se muestra hasta pagar
+        fechaCreacion: Timestamp.now(),
+        fechaVencimiento: null
+      };
+
+      try {
+        const docRef = await addDoc(propiedadesRef, nuevaPropiedad);
+        propiedadPendienteId = docRef.id;
+
+        form.reset();
+        panelPago.classList.remove("hidden");
+      } catch (error) {
+        console.error("Error al guardar:", error);
+        alert("Hubo un error al guardar la propiedad. Revisa tu configuración de Firebase.");
       }
+    });
 
-      const pin = prompt("Ingresa tu contraseña de Administradora:");
-      if (pin === ADMIN_PIN) {
-        isAdmin = true;
-        updateAdminUI();
-        alert("¡Bienvenida Administradora! Ahora puedes subir casas aprobadas directo al catálogo y cambiar el estatus de tus propiedades a Rentada o Vendida.");
-      } else if (pin !== null) {
-        alert("Contraseña incorrecta.");
-      }
-    }
+    // 3. ACTIVAR PROPIEDAD POR 30 DÍAS AL CONFIRMAR PAGO
+    async function activarSuscripcionMensual(idPropiedad) {
+      if (!idPropiedad) return;
 
-    function updateAdminUI() {
-      const indicator = document.getElementById('adminIndicator');
-      const publishBtnText = document.getElementById('publishBtnText');
-      const modalTitle = document.getElementById('publishModalTitle');
-      const modalSub = document.getElementById('publishModalSubtitle');
-      const submitBtn = document.getElementById('submitPropertyBtn');
-      const loginBtn = document.getElementById('adminLoginBtn');
+      const hoy = new Date();
+      const vencimiento = new Date();
+      vencimiento.setDate(hoy.getDate() + 30); // Suma exactamente 30 días
 
-      if (isAdmin) {
-        indicator.classList.remove('hidden');
-        publishBtnText.textContent = "Subir Casa Aprobada";
-        modalTitle.textContent = "Subir Casa Aprobada al Catálogo";
-        modalSub.textContent = "Esta propiedad se guardará en Firebase y será visible para todos los clientes.";
-        submitBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up text-lg"></i> Publicar Directo en la Nube';
-        submitBtn.className = "w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl transition mt-2 flex items-center justify-center gap-2 shadow";
-        loginBtn.innerHTML = '<i class="fa-solid fa-unlock text-amber-400"></i> Salir Admin';
-      } else {
-        indicator.classList.add('hidden');
-        publishBtnText.textContent = "Publicar Propiedad";
-        modalTitle.textContent = "Publicar Inmueble";
-        modalSub.textContent = "Llena los datos para validación de INE y revisión.";
-        submitBtn.innerHTML = '<i class="fa-brands fa-whatsapp text-lg"></i> Enviar Solicitud a la Administradora';
-        submitBtn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-xl transition mt-2 flex items-center justify-center gap-2";
-        loginBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Acceso Admin';
-      }
-    }
-
-    function renderProperties() {
-      const searchVal = searchInput.value.toLowerCase();
-      const typeVal = typeFilter.value;
-      const priceVal = priceFilter.value;
-
-      const filtered = properties.filter(p => {
-        const matchesSearch = p.title.toLowerCase().includes(searchVal) || p.location.toLowerCase().includes(searchVal);
-        const matchesType = typeVal === 'all' || p.type === typeVal;
-        const matchesPrice = priceVal === 'all' || p.price <= parseInt(priceVal);
-        return matchesSearch && matchesType && matchesPrice;
+      const docRef = doc(db, "propiedades", idPropiedad);
+      await updateDoc(docRef, {
+        estatus: "activa",
+        fechaPago: Timestamp.fromDate(hoy),
+        fechaVencimiento: Timestamp.fromDate(vencimiento)
       });
 
-      propertyCount.textContent = `Mostrando ${filtered.length} inmuebles`;
-      propertiesGrid.innerHTML = '';
+      alert("¡Pago confirmado! La propiedad estará visible durante 30 días.");
+      panelPago.classList.add("hidden");
+      propiedadPendienteId = null;
+      cargarPropiedadesActivas();
+    }
 
-      if(filtered.length === 0) {
-        propertiesGrid.innerHTML = `
-          <div class="col-span-full text-center py-12">
-            <i class="fa-solid fa-house-circle-xmark text-4xl text-slate-300 mb-3 block"></i>
-            <p class="text-slate-500 font-medium">No se encontraron propiedades con esos filtros.</p>
-          </div>
-        `;
-        return;
-      }
+    document.getElementById("btn-simular-pago").addEventListener("click", () => {
+      activarSuscripcionMensual(propiedadPendienteId);
+    });
 
-      filtered.forEach(p => {
-        let statusBadge = '';
-        if (p.status === 'rentada') statusBadge = '<span class="absolute inset-0 bg-slate-900/75 flex items-center justify-center text-white font-extrabold uppercase tracking-widest text-xl">Rentada</span>';
-        if (p.status === 'vendida') statusBadge = '<span class="absolute inset-0 bg-slate-900/75 flex items-center justify-center text-white font-extrabold uppercase tracking-widest text-xl">Vendida</span>';
+    // 4. CARGAR SOLO PROPIEDADES ACTIVAS Y VIGENTES (NO EXPIRADAS)
+    async function cargarPropiedadesActivas() {
+      const contenedor = document.getElementById("lista-propiedades");
+      const contador = document.getElementById("contador-activas");
+      contenedor.innerHTML = "";
 
-        let freqText = '';
-        if(p.frequency === 'mes') freqText = '/ mes';
-        if(p.frequency === 'semana') freqText = '/ semana';
-        if(p.frequency === 'dia') freqText = '/ día';
+      const ahora = new Date();
+      const q = query(propiedadesRef, where("estatus", "==", "activa"));
+      const snapshot = await getDocs(q);
 
-        const mainImg = p.images && p.images.length > 0 ? p.images[0] : '';
+      let vigentes = 0;
 
-        const card = document.createElement('div');
-        card.className = "bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group relative";
-        card.innerHTML = `
-          <div class="relative h-48 overflow-hidden bg-slate-100">
-            <img src="${mainImg}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-            <span class="absolute top-3 left-3 ${p.type === 'renta' ? 'bg-blue-600' : 'bg-emerald-600'} text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">
-              ${p.type} ${p.frequency !== 'venta' ? '(' + p.frequency + ')' : ''}
-            </span>
-            <span class="absolute bottom-3 right-3 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
-              <i class="fa-solid fa-camera"></i> ${p.images ? p.images.length : 1}
-            </span>
-            ${p.verified ? '<span class="absolute top-3 right-3 bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider flex items-center gap-1 shadow"><i class="fa-solid fa-shield-check"></i> Verificada</span>' : ''}
-            ${statusBadge}
-          </div>
-          <div class="p-5 flex-grow flex flex-col justify-between">
+      snapshot.forEach((documento) => {
+        const data = documento.data();
+        const fechaVenc = data.fechaVencimiento ? data.fechaVencimiento.toDate() : null;
+
+        // Verificar si aún está dentro de sus 30 días pagados
+        if (fechaVenc && fechaVenc > ahora) {
+          vigentes++;
+          const diasRestantes = Math.ceil((fechaVenc - ahora) / (1000 * 60 * 60 * 24));
+
+          const card = document.createElement("article");
+          card.className = "bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between";
+          card.innerHTML = `
             <div>
-              <div class="text-xl font-extrabold text-blue-600 mb-1">
-                $${Number(p.price).toLocaleString('es-MX')} <span class="text-xs font-normal text-slate-400">${freqText}</span>
+              <div class="flex justify-between items-start gap-2">
+                <span class="text-xs font-bold uppercase px-2.5 py-1 rounded-full ${
+                  data.operacion === "Renta" ? "bg-indigo-100 text-indigo-700" : "bg-emerald-100 text-emerald-700"
+                }">
+                  ${data.operacion}
+                </span>
+                <span class="text-xs text-slate-400">Vence en ${diasRestantes} días</span>
               </div>
-              <h3 class="font-bold text-slate-800 line-clamp-1 group-hover:text-blue-600 transition">${p.title}</h3>
-              <p class="text-xs text-slate-400 mt-1 flex items-center gap-1">
-                <i class="fa-solid fa-location-dot text-slate-400"></i> ${p.location}
+              <h3 class="text-lg font-bold mt-2">${data.titulo}</h3>
+              <p class="text-sm text-slate-500 mt-1">${data.ubicacion}</p>
+              <p class="text-2xl font-extrabold text-blue-700 mt-3">
+                $${data.precio.toLocaleString("es-MX")} <span class="text-xs font-normal text-slate-500">MXN</span>
               </p>
             </div>
-            
-            <div class="grid grid-cols-3 gap-2 py-3 my-3 border-y border-slate-100 text-center text-xs text-slate-500 font-medium">
-              <div><i class="fa-solid fa-bed text-slate-400 mb-1 block"></i>${p.beds} Habs</div>
-              <div><i class="fa-solid fa-bath text-slate-400 mb-1 block"></i>${p.baths} Baños</div>
-              <div><i class="fa-solid fa-ruler-combined text-slate-400 mb-1 block"></i>${p.area}</div>
-            </div>
-
-            <button onclick="openDetail('${p.id}')" class="w-full bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-600 text-sm font-semibold py-2 rounded-xl border border-slate-200 hover:border-blue-200 transition">
-              Ver Galería y Detalles
-            </button>
-          </div>
-        `;
-        propertiesGrid.appendChild(card);
+            <a href="https://wa.me/52${data.telefono}?text=Hola,%20me%20interesa%20tu%20propiedad%20en%20HogarYa:%20${encodeURIComponent(data.titulo)}"
+               target="_blank"
+               class="mt-4 block text-center bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium py-2 rounded-lg transition">
+              Contactar por WhatsApp
+            </a>
+          `;
+          contenedor.appendChild(card);
+        } else if (fechaVenc && fechaVenc <= ahora) {
+          // Si ya pasaron los 30 días, la marcamos como expirada automáticamente
+          updateDoc(doc(db, "propiedades", documento.id), { estatus: "expirada" });
+        }
       });
-    }
 
-    function openDetail(id) {
-      const p = properties.find(item => String(item.id) === String(id));
-      if(!p) return;
-
-      currentSelectedProperty = p;
-      
-      // Mostrar controles de admin si está logueada y no es casa demo
-      const adminBox = document.getElementById('adminControlsBox');
-      if (isAdmin && !p.isDemo) {
-        adminBox.classList.remove('hidden');
-      } else {
-        adminBox.classList.add('hidden');
-      }
-
-      const mainImgElement = document.getElementById('modalMainImg');
-      const thumbnailsContainer = document.getElementById('modalThumbnails');
-      
-      mainImgElement.src = p.images && p.images.length > 0 ? p.images[0] : '';
-      thumbnailsContainer.innerHTML = '';
-
-      if (p.images && p.images.length > 0) {
-        p.images.forEach((imgUrl, index) => {
-          const thumb = document.createElement('img');
-          thumb.src = imgUrl;
-          thumb.className = `w-16 h-14 object-cover rounded-lg cursor-pointer border-2 transition ${index === 0 ? 'border-blue-500 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`;
-          thumb.onclick = () => {
-            mainImgElement.src = imgUrl;
-            Array.from(thumbnailsContainer.children).forEach(t => {
-              t.classList.remove('border-blue-500', 'opacity-100');
-              t.classList.add('border-transparent', 'opacity-60');
-            });
-            thumb.classList.remove('border-transparent', 'opacity-60');
-            thumb.classList.add('border-blue-500', 'opacity-100');
-          };
-          thumbnailsContainer.appendChild(thumb);
-        });
-      }
-
-      document.getElementById('modalBadge').textContent = `${p.type} (${p.frequency})`;
-      document.getElementById('modalTitle').textContent = p.title;
-      document.getElementById('modalLocation').querySelector('span').textContent = p.location;
-      document.getElementById('modalPrice').textContent = `$${Number(p.price).toLocaleString('es-MX')}`;
-      
-      let freqLabel = '';
-      if(p.frequency === 'mes') freqLabel = 'Por Mes (Comisión app 15%)';
-      if(p.frequency === 'semana') freqLabel = 'Por Semana (Comisión app 15%)';
-      if(p.frequency === 'dia') freqLabel = 'Por Día (Comisión app 15%)';
-      document.getElementById('modalFrequency').textContent = freqLabel;
-
-      document.getElementById('modalBeds').textContent = p.beds;
-      document.getElementById('modalBaths').textContent = p.baths;
-      document.getElementById('modalArea').textContent = p.area;
-      document.getElementById('modalDesc').textContent = p.desc;
-      
-      const actionContainer = document.getElementById('modalActionContainer');
-      if (p.status === 'rentada' || p.status === 'vendida') {
-        actionContainer.innerHTML = `<div class="w-full text-center py-2 text-rose-600 font-bold uppercase tracking-wider text-sm">Inmueble No Disponible (${p.status})</div>`;
-      } else if (p.type === 'renta') {
-        actionContainer.innerHTML = `
-          <div>
-            <span class="text-xs text-slate-400 font-medium block">RESERVA DE RENTA</span>
-            <span class="text-slate-800 font-semibold text-sm">Pago en línea con Mercado Pago (Comisión 15%)</span>
-          </div>
-          <a href="AQUÍ_PEGAS_EL_LINK_DE_MERCADO_PAGO" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5 shadow">
-            <i class="fa-solid fa-credit-card"></i> Pagar Renta
-          </a>
-        `;
-      } else {
-        const cleanPhone = p.ownerPhone ? p.ownerPhone.replace(/\D/g,'') : '6141389181';
-        actionContainer.innerHTML = `
-          <div>
-            <span class="text-xs text-slate-400 font-medium block">CONTACTO DIRECTO</span>
-            <span class="text-slate-800 font-semibold text-sm">Hablar con el Propietario</span>
-          </div>
-          <a href="https://wa.me/521${cleanPhone}?text=Hola,%20me%20interesa%20comprar%20su%20propiedad%20${encodeURIComponent(p.title)}%20vista%20en%20HogarYa" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
-            <i class="fa-brands fa-whatsapp"></i> Contactar al Dueño
-          </a>
-        `;
-      }
-
-      openModal('detailModal');
-    }
-
-    // Cambiar estatus desde el Panel Admin (Disponible, Rentada, Vendida)
-    function changePropertyStatus(newStatus) {
-      if (!isAdmin || !currentSelectedProperty || currentSelectedProperty.isDemo) return;
-      const propRef = window.dbRef(window.db, `propiedades_aprobadas/${currentSelectedProperty.id}`);
-      window.dbUpdate(propRef, { status: newStatus });
-      alert(`Estatus actualizado a: ${newStatus.toUpperCase()}`);
-      closeModal('detailModal');
-    }
-
-    // Eliminar propiedad desde el Panel Admin
-    function deleteCurrentProperty() {
-      if (!isAdmin || !currentSelectedProperty || currentSelectedProperty.isDemo) return;
-      if (confirm("¿Estás segura de eliminar esta propiedad permanentemente del catálogo?")) {
-        const propRef = window.dbRef(window.db, `propiedades_aprobadas/${currentSelectedProperty.id}`);
-        window.dbRemove(propRef);
-        closeModal('detailModal');
+      contador.textContent = `${vigentes} disponibles`;
+      if (vigentes === 0) {
+        contenedor.innerHTML = `<p class="text-slate-500 col-span-2 text-center py-8">Aún no hay propiedades activas.</p>`;
       }
     }
 
-    function sendWhatsAppInquiry(e) {
-      e.preventDefault();
-      if (!currentSelectedProperty) return;
-
-      const clientName = document.getElementById('clientName').value.trim();
-      const clientMessage = document.getElementById('clientMessage').value.trim();
-
-      const mensaje = `*CONSULTA DE CLIENTE - HOGARYA*%0A%0A👤 *Cliente:* ${clientName}%0A🏠 *Inmueble:* ${currentSelectedProperty.title} (${currentSelectedProperty.location})%0A💬 *Mensaje:* ${clientMessage}%0A%0A*(Enviado desde HogarYa)*`;
-
-      window.open(`https://wa.me/5216141389181?text=${mensaje}`, '_blank');
-      document.getElementById('clientMessage').value = '';
-    }
-
-    function togglePublishOptions() {
-      const type = document.getElementById('newType').value;
-      const notice = document.getElementById('feeNotice');
-      const freqContainer = document.getElementById('rentFrequencyContainer');
-
-      if (type === 'venta') {
-        if (!isAdmin) notice.classList.remove('hidden');
-        freqContainer.classList.add('hidden');
-      } else {
-        notice.classList.add('hidden');
-        freqContainer.classList.remove('hidden');
-      }
-    }
-
-    // Función para comprimir imágenes antes de guardarlas en Firebase
-    function compressImage(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = function(event) {
-          const img = new Image();
-          img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 800;
-            const scaleSize = MAX_WIDTH / img.width;
-            canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
-            canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height;
-
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.7));
-          };
-          img.src = event.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handlePublishProperty(e) {
-      e.preventDefault();
-      
-      const name = document.getElementById('ownerName').value;
-      const phone = document.getElementById('ownerPhone').value;
-      const title = document.getElementById('newTitle').value;
-      const type = document.getElementById('newType').value;
-      const price = document.getElementById('newPrice').value;
-      const frequency = type === 'renta' ? document.getElementById('newFrequency').value : 'venta';
-      const city = document.getElementById('newCity').value;
-      const state = document.getElementById('newState').value;
-      const colony = document.getElementById('newColony').value;
-      const street = document.getElementById('newStreet').value;
-      const number = document.getElementById('newNumber').value;
-      const beds = document.getElementById('newBeds').value;
-      const baths = document.getElementById('newBaths').value;
-      const area = document.getElementById('newArea').value;
-      const desc = document.getElementById('newDesc').value;
-      const imageFilesInput = document.getElementById('newImageFiles');
-
-      // MODO ADMINISTRADORA: Sube la casa directo a Firebase de forma permanente
-      if (isAdmin) {
-        const submitBtn = document.getElementById('submitPropertyBtn');
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subiendo fotos a la nube...';
-
-        const files = Array.from(imageFilesInput.files);
-        const compressedImages = await Promise.all(files.map(file => compressImage(file)));
-
-        const nuevaPropiedad = {
-          title: title,
-          type: type,
-          price: parseInt(price),
-          frequency: frequency,
-          location: `${city}, ${state}`,
-          beds: parseInt(beds),
-          baths: parseFloat(baths),
-          area: `${area} m²`,
-          images: compressedImages,
-          desc: desc,
-          verified: true,
-          status: "disponible",
-          ownerPhone: phone,
-          createdAt: Date.now()
-        };
-
-        const propsRef = window.dbRef(window.db, 'propiedades_aprobadas');
-        await window.dbPush(propsRef, nuevaPropiedad);
-
-        alert("¡Propiedad aprobada y guardada en Firebase! Ya es visible para todos tus clientes.");
-        submitBtn.disabled = false;
-        updateAdminUI();
-        closeModal('addPropertyModal');
-        document.getElementById('addPropertyForm').reset();
-        return;
-      }
-
-      // MODO CLIENTE NORMAL: Solo envía solicitud por WhatsApp para que tú revises su INE
-      if (type === 'venta') {
-        const confirmarPago = confirm(`Para publicar tu propiedad en Venta con contacto directo, se requiere el pago de verificación de $89 MXN. ¿Deseas proceder?`);
-        if (!confirmarPago) return;
-      }
-
-      const mensaje = `*NUEVA SOLICITUD DE PUBLICACIÓN - HOGARYA*%0A%0A👤 *Propietario:* ${name}%0A📱 *Teléfono:* ${phone}%0A🏠 *Título:* ${title}%0A💼 *Operación:* ${type} (${frequency})%0A💲 *Precio:* $${price}%0A%0A📍 *UBICACIÓN:*%0A• Ciudad/Estado: ${city}, ${state}%0A• Colonia: ${colony}%0A• Calle y Núm: ${street} ${number}%0A%0A🛏 *Detalles:* ${beds} habs | ${baths} baños | ${area}m²%0A📝 *Desc:* ${desc}%0A%0A*(Por favor envíame aquí mismo tu INE y las fotos de la propiedad para verificarlas y subirla al catálogo)*`;
-
-      window.open(`https://wa.me/5216141389181?text=${mensaje}`, '_blank');
-
-      alert("¡Solicitud enviada! Te redirigiremos a WhatsApp para que nos compartas tu INE y las fotos de la propiedad para validación.");
-      closeModal('addPropertyModal');
-      document.getElementById('addPropertyForm').reset();
-      document.getElementById('feeNotice').classList.add('hidden');
-      document.getElementById('rentFrequencyContainer').classList.remove('hidden');
-    }
-
-    function openReportModal() {
-      closeModal('detailModal');
-      openModal('reportModal');
-    }
-
-    function handleSendReport(e) {
-      e.preventDefault();
-      alert("Reporte recibido correctamente. Nuestro equipo revisará la publicación.");
-      closeModal('reportModal');
-      document.getElementById('reportDetails').value = '';
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    searchInput.addEventListener('input', renderProperties);
-    typeFilter.addEventListener('change', renderProperties);
-    priceFilter.addEventListener('change', renderProperties);
-
-    renderProperties();
+    // Cargar al abrir la página
+    cargarPropiedadesActivas();
   </script>
 </body>
 </html>
